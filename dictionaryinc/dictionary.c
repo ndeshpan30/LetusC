@@ -21,6 +21,7 @@ struct node *addnode(char word[], char meaning[]);
 struct node *insertnode(char word[], char meaning[], struct node *node);
 void search(struct node *node, char *word);
 void printtree(struct node *node);
+void printdictionary(struct node *node);
 void freetree(struct node *node);
 struct node *insertintodictionary(char **filearrayptr, struct node *node, int low, int high);
 void sortarray(char **filearrayptr, int n);
@@ -69,7 +70,8 @@ int main() {
     printf("                                                       DICTIONARY PROGRAM MENU:\n\n");
     printf("                                                        Enter 1 to search word.\n");
     printf("                                                        Enter 2 to exit.\n");
-    printf("                                                        Enter 3 to print the tree.\n\n");
+    printf("                                                        Enter 3 to print the tree.\n");
+    printf("                                                        Enter 4 to print the whole dictionary.\n\n");
     printf("                                                        Enter your choice: " RESET);
 
     int n;
@@ -86,6 +88,7 @@ int main() {
         printf("                                                    Enter the word you wish to search: " RESET);
         scanf("%49s", word);
         printf("\n");
+        printf(CYAN "                                                    Path: " RESET);
         search(node, word);
         printf(CYAN "                                        _______________________________________________________\n" RESET);
         break;
@@ -95,6 +98,13 @@ int main() {
         return 0;
       case 3:
         printtree(node);
+        break;
+      case 4:
+        if (node == NULL) {
+          printf(BOLD RED "                                                         ERROR : DICTIONARY IS EMPTY!\n" RESET);
+        } else {
+          printdictionary(node);
+        }
         break;
     }
   }
@@ -131,16 +141,19 @@ struct node *insertnode(char word[], char meaning[], struct node *node) {
 
 void search(struct node *node, char *word) {
   if (node == NULL) {
-    printf(BOLD RED "                                                         ERROR : WORD NOT FOUND!\n" RESET);
+    printf(BOLD RED "NULL\n\n                                                         ERROR : WORD NOT FOUND!\n" RESET);
     return;
   }
 
   int cmp = strcmp(node->word, word);
   if (cmp == 0) {
+    printf(GREEN "%s (Found)\n\n" RESET, node->word);
     printf(YELLOW "                                                   %s: %s\n" RESET, node->word, node->meaning);
   } else if (cmp > 0) {
+    printf(CYAN "%s --(left)--> " RESET, node->word);
     search(node->left, word);
   } else {
+    printf(CYAN "%s --(right)--> " RESET, node->word);
     search(node->right, word);
   }
 }
@@ -152,6 +165,15 @@ void printtree(struct node *node) {
   printtree(node->left);
   printf("%s ->\n", node->word);
   printtree(node->right);
+}
+
+void printdictionary(struct node *node) {
+  if (node == NULL) {
+    return;
+  }
+  printdictionary(node->left);
+  printf(YELLOW "                                                   %s: %s\n" RESET, node->word, node->meaning);
+  printdictionary(node->right);
 }
 
 void freetree(struct node *node) {
